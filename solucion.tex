@@ -1,0 +1,184 @@
+\documentclass[a4paper]{article}
+\setlength{\parskip}{2mm}
+\newcommand{\tab}{~ \qquad}
+\input{Algo1Macros}
+\usepackage{caratula} % Version modificada para usar las macros de algo1 de ~> 
+\begin{document}
+\titulo{TP N°1 de Especificación}
+\subtitulo{Buscaminas}
+%\fecha{30 de Marzo de 2022}
+\materia{Algoritmos y Estructuras de Datos I}
+\grupo{Grupo 1}
+\newcommand{\dato}{\textit{Dato}}
+\newcommand{\individuo}{\textit{Individuo}}
+% Pongan cuantos integrantes quieran
+\integrante{Muñoz, Joaquín}{1484/21}{joaquin.e.munoz@gmail.com}
+\integrante{Mayol, Facundo Nicolás}{110/22}{facundomayol1@gmail.com}
+\integrante{Tarche, Lucas}{100/22}{lucastarche@gmail.com}
+\integrante{Velazquez, Martín}{433/21}{martinvelazquez.2000@gmail.com}
+\maketitle
+\newpage
+\section*{Consideraciones generales}
+\begin{itemize}
+\item El tablero debe ser un cuadrado (sus longitudes tanto horizontal como vertical son iguales y mayores a 0).
+\item Las jugadas son anotadas en orden según el momento en que se realizan (por lo que la última jugada debe encontrarse al final de la lista de jugadas, a menos que tal jugada haya desbloqueado mas celdas). En caso de que una jugada desbloquee más celdas, el orden no importa dentro de tales celdas (a excepción de la primera que descubre las demás).
+\end{itemize}
+\section*{Definición de tipos}
+\noindent
+type $pos=\ent\times\ent$ \\
+type $tablero=\matriz{\bool}$ \\
+type $jugadas=\TLista{pos\times\ent}$ \\
+type $banderitas=\TLista{pos}$
+\section*{Auxiliares y predicados}
+\aux{nApariciones}{e: T, s: \TLista{T}}{\ent}{
+	\sum_{i=0}^{\longitud{s}-1}(\IfThenElse{s[i]=e}{1}{0})
+}
+\aux{nMinas}{t : $tablero$}{\ent}{
+	\sum_{i=0}^{\longitud{t}-1}\sum_{k=0}^{\longitud{t}-1}\IfThenElse{t[i][k]=\True}{1}{0}
+}
+\pred{esMatriz}{m: \matriz{T}}{
+	(\forall i : \ent)(0\leq i <\longitud{m}\implicaLuego \longitud{m[i]}=\longitud{m})
+}
+\pred{pertenece($\in$)}{e : T, s : \TLista{T}}{
+	(\exists i : \ent)(0\leq i<\longitud{s}\yLuego s[i]=e)
+}
+\pred{noPertenece($\notin$)}{e : T, s : \TLista{T}}{
+	\neg(pertenece(e,s))
+}
+\pred{hayMinaEnPosicion}{t : $tablero$, p : $pos$}{
+	t[p_{0}][p_{1}]=\True
+}
+\pred{ultimaJugadaEraMina}{t : $tablero$, j : $jugadas$}{
+	\longitud{j}>0\yLuego\neg(hayMinaEnPosicion(t, j[\longitud{j}-1]_{0}))
+}
+\pred{posicionDentroDelTablero}{n : $\ent$, p : $pos$}{
+	n>0\yLuego p_{0}<n\yLuego p_{1}<n
+}
+\pred{todasLasJugadasMarcanDistintasPosiciones}{j : $jugadas$}{
+	(\forall i : \ent)(\forall k : \ent)(0\leq i<\longitud{j}\yLuego0\leq k<\longitud{j}\implicaLuego(j[i]_{0}\neq j[k]_{0}\oLuego i=k))
+}
+\pred{posicionYaJugada}{p : $pos$, j : $jugadas$}{
+	(\exists i : \ent)(0\leq i<\longitud{j}\yLuego p=j[i]_{0})
+}
+\pred{hayBanderaEnPosicion}{p : $pos$, b : $banderitas$}{
+	(\exists i : \ent)(0\leq i<\longitud{b}\yLuego p=b[i])	
+}
+\pred{posicionesAdyacentes}{p : $pos$, q : $pos$}{
+	p\neq q\yLuego(p_{0}-q_{0})^{2}\leq 1\yLuego (p_{1}-q_{1})^{2}\leq 1
+}
+\section{Parte 1 - Juego básico}
+\subsection{Ejericicio 1}
+\aux{minasAdyacentes}{t: $tablero$, p: $pos$}{\ent}{
+	\sum_{i=p_{0}-1}^{p_{0}+1}\sum_{j=p_{1}-1}^{p_{1}+1}\IfThenElse{0\leq i<\longitud{t}\yLuego 0\leq j<\longitud{t}\yLuego(i\neq p_{0}\oLuego j\neq p_{1})\yLuego t[p_{0}][p_{1}]=\True}{1}{0}
+}
+\subsection{Ejercicio 2}
+Un juego (o un tablero y una secuencia de jugadas asociadas) es considerado válido cuando todas las jugadas marcan posiciones dentro del tablero de manera única y solo la última de la secuencia puede marcar una mina (indicando en cuyo caso que se perdió el juego). Además, el numero de minas adyacentes debe representar realmente tal valor.
+
+\pred{juegoValido}{t: $tablero$, j: $jugadas$}{
+	\longitud{t}>0\yLuego esMatriz(t)\yLuego todasLasJugadasMarcanDistintasPosiciones(j)\yLuego\\
+	(\forall i : \ent)(0\leq i < \longitud{j}\implicaLuego\\
+	(posicionDentroDelTablero(t, j[i]_{0})\yLuego\\
+	(\neg(hayMinaEnPosicion(t, j[i]_{0}))\oLuego i=\longitud{j}-1)\yLuego\\
+	 j[i]_{1}=minasAdyacentes(t, j[i]_{0})))
+}
+\subsection{Ejercicio 3}
+Para plantar una banderita no es necesario verificar que las jugadas hechas hasta el momento sean legales, ni que las banderitas previamente colocadas apunten a una posición real del tablero. Solo importa que la posición a plantar bandera no pertenezca a una jugada hecha ni a una bandera previamente plantada. También es importante que la posición marcada marque algo en el tablero y no fuera de él. Al finalizar el proceso, la posición de la bandera pertenecerá a la lista de banderas plantadas.
+
+\begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
+\pre{0\leq p<n\yLuego p\notin b\yLuego(\forall i : \ent)(0\leq i <\longitud{j}\implicaLuego j[i]_{0}\neq p)}
+\post{nApariciones(p,b)=1}
+\end{proc}
+\subsection{Ejercicio 4}
+Se considera una derrota cuando el jugador descubre una celda minada. Para poder perder, el jugador tuvo que haber hecho al menos una jugada.
+
+\begin{proc}{perdió}{\In t: $tablero$, \In j: $jugadas$, \Out res: \bool}{}
+\pre{juegoValido(t,j)}
+\post{res=true\Iff(\longitud{j}>0\yLuego ultimaJugadaEraMina(t,j))}
+\end{proc}
+\subsection{Ejercicio 5}
+Se considera una victoria cuando el jugador descubre todas las celdas sin minas (lo cual se logra cuando el número de jugadas legales equipara al número de celdas sin ningúna mina, sin descubrir alguna mina en alguna jugada). Esto incluye los casos triviales donde el tablero desde el principio está repleto de minas (en cuyo caso, la victoria es automática).
+
+\begin{proc}{ganó}{\In t: $tablero$, \In j: $jugadas$, \Out res: \bool}{}
+\pre{juegoValido(t,j)}
+\post{res=true\Iff(nMinas(t)=\longitud{t}*\longitud{t}\oLuego(\neg(ultimaJugadaEraMina(t,j))\yLuego\longitud{j}=\longitud{t}*\longitud{t}-nMinas(t)))}
+\end{proc}
+\subsection{Ejercicio 6}
+Solo se puede jugar en casillas dentro del tablero no previamente jugadas ni marcadas con una bandera. Una vez hecha la jugada, esta pertenecerá a la "historia" de jugadas hechas de manera única en la posición correcta.
+
+\begin{proc}{jugar}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
+\pre{j=j_{o}\yLuego juegoValido(t,j)\yLuego\neg(ultimaJugadaEraMina(t,j))\yLuego\\ posicionDentroDelTablero(\longitud{t}, p)\yLuego\neg(posicionYaJugada(p,j))\yLuego\neg(hayBanderaEnPosicion(p,b))}
+\post{\longitud{j}=\longitud{j_{0}}+1\yLuego j[\longitud{j}-1]_{0}=p\yLuego j[\longitud{j}-1]_{1}=minasAdyacentes(t, p)\yLuego(\forall i : \ent)(0\leq i<\longitud{j_{o}}\implicaLuego j[i]=j_{o}[i])}
+\end{proc}
+\section{Parte 2 - Despejar los vacíos}
+\subsection{Ejercicio 7}
+Existe un camino libre entre dos posiciones si ambas están en el tablero y cada celda intermedia no posee minas adyacentes.
+
+\pred{caminoLibre}{t: $tablero$, p0: $pos$, p1: $pos$}{
+	esMatriz(t)\yLuego posicionDentroDelTablero(\longitud{t}, p0)\yLuego posicionDentroDelTablero(\longitud{t}, p1)\yLuego\\
+	(\exists s : \TLista{pos})(\longitud{s}>0\yLuego s[0]=p_{0}\yLuego s[\longitud{s}-1]=p_{1}\yLuego\\
+	(\forall i : \ent)(0\leq i < \longitud{s}-1\implicaLuego minasAdyacentes(t, s[i])=0)\yLuego\\
+	(\forall i : \ent)(1\leq i < \longitud{s}\implicaLuego posicionesAdyacentes(s[i-1], s[i]))
+}
+\subsection{Ejercicio 8}
+Cuando una jugada libera todas las celdas sin minas que tenga alrededor, se liberan todas las celdas que tengan un camano libre hacia la posicion de la jugada.
+
+%\aux{nCeldasConCaminosLibresAPosicion}{t : $tablero$, b: $banderitas$, j: $jugadas$, p : $pos$}{\ent}{
+%	\sum_{i=0}^{\longitud{t}-1}\sum_{j=0}^{\longitud{t}-1}
+%	\IfThenElse{i\neq p_{0}\yLuego j\neq p_{1}\yLuego\\ caminoLibre(t, p, t[i][j])
+%	\yLuego\neg(hayBanderaEnPosicion((i, j), b))\yLuego\neg(posicionYaJugada((i, j), j))}{1}{0}
+%}
+\begin{proc}{jugarPlus}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
+\pre{
+j=j_{o}\yLuego 
+juegoValido(t,j)\yLuego
+\neg(ultimaJugadaEraMina(t,j))\yLuego\\
+posicionDentroDelTablero(\longitud{t}, p)\yLuego
+\neg(posicionYaJugada(p,j))\yLuego
+\neg(hayBanderaEnPosicion(p,b))}
+\post{
+%\longitud{j}=\longitud{j_{0}}+1+nCeldasConCaminosLibresAPosicion(t, b, j, p)\yLuego\\
+\longitud{j}\geq\longitud{j_{0}}+1\yLuego\\
+j[\longitud{j_{0}}]_{0}=p\yLuego\\
+(\forall i : \ent)(0\leq i<\longitud{j}\implicaLuego j[i]_{1}=minasAdyacentes(t, j[i]_{0}))\yLuego\\
+(\forall i : \ent)(0\leq i<\longitud{j_{o}}\implicaLuego j[i]=j_{o}[i])\yLuego\\
+(\forall i : \ent)(\longitud{j_{o}}+1\leq i<\longitud{j}\implicaLuego 
+	(caminoLibre(t, p, j[i]_{0})\yLuego j[i]_{0}\notin b\yLuego\neg((\exists k : \ent)(0\leq k<\longitud{j_{0}}\yLuego j_{0}[k]_{0}=j[i]_{0})))
+)}
+\end{proc}
+\section{Parte 3 - Jugador automático}
+\subsection{Ejercicio 9}
+El patrón 1-2-1 requiere simplemente que 3 celdas contiguas tengan tales cantidades de minas alrededor. Al encontrarse este patrón se puede asegurar que las celdas contiguas al centro del patrón en dirección perpendicular a las celdas con el número de  minas adyacentes igual a 1 no pueden estar minadas. Para devolver una de estas posiciones, al menos una no debe haber sido ya jugada ni marcada con una bandera.
+
+\begin{proc}{sugerirAutomático121}{\In n : $\ent$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}
+\pre{
+	n\geq 3\yLuego\\
+	(\exists i : \ent)(0\leq i<\longitud{j}\yLuego
+		j[i]_{1}=2\yLuego\\
+		(\exists l : \ent)(\exists m : \ent)(0\leq l<\longitud{j}\yLuego \\
+			0\leq m<\longitud{j}\yLuego
+			j[l]_{1}=1\yLuego j[m]_{1}=1\yLuego\\
+			posicionesAdyacentes(j[i]_{0}, j[l]_{0})\yLuego	posicionesAdyacentes(j[i]_{0}, j[m]_{0})\yLuego\\
+			((j[l]_{0,0}=j[m]_{0,0}\yLuego j[l]_{0,1}=j[m]_{0,1}-2\yLuego\\
+			((\neg(posicionYaJugada((j[i]_{0,0}+1, j[i]_{0,1}), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}+1, j[i]_{0,1}), b)))\oLuego\\
+			(\neg(posicionYaJugada((j[i]_{0,0}-1, j[i]_{0,1}), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}-1, j[i]_{0,1}), b)))))\oLuego\\
+			(j[l]_{0,1}=j[m]_{0,1}\yLuego j[l]_{0,0}=j[m]_{0,0}-2\yLuego\\
+			((\neg(posicionYaJugada((j[i]_{0,0}, j[i]_{0,1}+1), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}, j[i]_{0,1}+1), b)))\oLuego\\
+			(\neg(posicionYaJugada((j[i]_{0,0}, j[i]_{0,1}-1), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}, j[i]_{0,1}-1), b)))))\yLuego\\
+			(j[i]_{0,0}=j[l]_{0,0}\oLuego j[i]_{0,1}=j[l]_{0,1})
+	))
+}
+\post{
+	\neg(posicionYaJugada(p, j))\yLuego\\
+	\neg(hayBanderaEnPosicion(p, b))\yLuego\\
+	(\exists r : \ent)(\exists s : \ent)(\exists t : \ent)(\\
+		0\leq r<\longitud{j}\yLuego	 0\leq s<\longitud{j}\yLuego 0\leq t<\longitud{j}\yLuego\\
+		j[s]_{1}=2\yLuego j[r]_{1}=1\yLuego j[t]_{1}=1\yLuego\\
+		posicionesAdyacentes(j[s]_{0}, p)\yLuego\\
+		posicionesAdyacentes(j[s]_{0}, j[r]_{0})\yLuego posicionesAdyacentes(j[s]_{0}, j[t]_{0})\yLuego\\
+		((j[r]_{0,0}=j[t]_{0,0}\yLuego j[r]_{0,1}=j[t]_{0,1}-2)\oLuego\\
+		(j[r]_{0,1}=j[t]_{0,1}\yLuego j[r]_{0,0}=j[t]_{0,0}-2))\yLuego\\
+		(j[s]_{0,0}=j[r]_{0,0}\oLuego j[s]_{0,1}=j[r]_{0,1})
+	)
+}
+\end{proc}
+\end{document}
