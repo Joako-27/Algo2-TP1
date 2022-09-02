@@ -69,7 +69,7 @@ type $banderitas=\TLista{pos}$
 \section{Parte 1 - Juego básico}
 \subsection{Ejericicio 1}
 \aux{minasAdyacentes}{t: $tablero$, p: $pos$}{\ent}{
-	\sum_{i=p_{0}-1}^{p_{0}+1}\sum_{j=p_{1}-1}^{p_{1}+1}\IfThenElse{0\leq i<\longitud{t}\yLuego 0\leq j<\longitud{t}\yLuego(i\neq p_{0}\oLuego j\neq p_{1})\yLuego t[p_{0}][p_{1}]=\True}{1}{0}
+	\sum_{i=p_{0}-1}^{p_{0}+1}\sum_{j=p_{1}-1}^{p_{1}+1}\IfThenElse{0\leq i<\longitud{t}\yLuego 0\leq j<\longitud{t}\yLuego(i\neq p_{0}\oLuego j\neq p_{1})\yLuego t[i][j]=\True}{1}{0}
 }
 \subsection{Ejercicio 2}
 Un juego (o un tablero y una secuencia de jugadas asociadas) es considerado válido cuando todas las jugadas marcan posiciones dentro del tablero de manera única y solo la última de la secuencia puede marcar una mina (indicando en cuyo caso que se perdió el juego). Además, el numero de minas adyacentes debe representar realmente tal valor.
@@ -85,8 +85,20 @@ Un juego (o un tablero y una secuencia de jugadas asociadas) es considerado vál
 Para plantar una banderita no es necesario verificar que las jugadas hechas hasta el momento sean legales, ni que las banderitas previamente colocadas apunten a una posición real del tablero. Solo importa que la posición a plantar bandera no pertenezca a una jugada hecha ni a una bandera previamente plantada. También es importante que la posición marcada marque algo en el tablero y no fuera de él. Al finalizar el proceso, la posición de la bandera pertenecerá a la lista de banderas plantadas.
 
 \begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
-\pre{0\leq p<n\yLuego p\notin b\yLuego(\forall i : \ent)(0\leq i <\longitud{j}\implicaLuego j[i]_{0}\neq p)}
-\post{nApariciones(p,b)=1}
+\pre{
+b=b_{0}\yLuego
+posicionDentroDelTablero(n, p)\yLuego
+p\notin b\yLuego\\
+(\forall i : \ent)(0\leq i <\longitud{j}\implicaLuego 
+	j[i]_{0}\neq p)
+}
+\post{
+\longitud{b}=\longitud{b_{0}}+1\yLuego\\
+(\forall i : \ent)(0\leq i<\longitud{b_{0}}\implicaLuego
+	nApariciones(b_{0}[i], b_{0})=nApariciones(b_{0}[i], b)
+)\yLuego\\
+nApariciones(p,b)=1
+}
 \end{proc}
 \subsection{Ejercicio 4}
 Se considera una derrota cuando el jugador descubre una celda minada. Para poder perder, el jugador tuvo que haber hecho al menos una jugada.
@@ -115,7 +127,7 @@ Existe un camino libre entre dos posiciones si ambas están en el tablero y cada
 
 \pred{caminoLibre}{t: $tablero$, p0: $pos$, p1: $pos$}{
 	esMatriz(t)\yLuego posicionDentroDelTablero(\longitud{t}, p0)\yLuego posicionDentroDelTablero(\longitud{t}, p1)\yLuego\\
-	(\exists s : \TLista{pos})(\longitud{s}>0\yLuego s[0]=p_{0}\yLuego s[\longitud{s}-1]=p_{1}\yLuego\\
+	(\exists s : \TLista{pos})(\longitud{s}\geq 2\yLuego s[0]=p_{0}\yLuego s[\longitud{s}-1]=p_{1}\yLuego\\
 	(\forall i : \ent)(0\leq i < \longitud{s}-1\implicaLuego minasAdyacentes(t, s[i])=0)\yLuego\\
 	(\forall i : \ent)(1\leq i < \longitud{s}\implicaLuego posicionesAdyacentes(s[i-1], s[i]))
 }
