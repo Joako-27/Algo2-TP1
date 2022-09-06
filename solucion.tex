@@ -61,7 +61,7 @@ type $banderitas=\TLista{pos}$
 
 \pred{todasDistintas}{j: $jugadas$}{
 	(\forall x: \ent)(0 \leq x < \longitud{j} \implicaLuego\\\indent
-	(\forall y: \ent)((0 \leq y < longitud{j} \y x \neq y) \implicaLuego (j[x]_{0} \neq j[y]_{0}))\\
+	(\forall y: \ent)((0 \leq y < \longitud{j} \y x \neq y) \implicaLuego (j[x]_{0} \neq j[y]_{0}))\\
 	)
 }
 
@@ -74,7 +74,7 @@ type $banderitas=\TLista{pos}$
 }
 
 \pred{soloUltimaMina}{t: $tablero$, j: $jugadas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{00}][j[i]_{01}] = True \Iff i = \longitud{j} - 1)
+	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{00}][j[i]_{01}] = True \implica i = \longitud{j} - 1)
 	)
 }
 
