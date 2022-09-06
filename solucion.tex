@@ -74,7 +74,7 @@ type $banderitas=\TLista{pos}$
 }
 
 \pred{soloUltimaMina}{t: $tablero$, j: $jugadas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{00}][j[i]_{01}] = True \implica i = \longitud{j} - 1)
+	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{00}][j[i]_{01}] = \True \implica i = \longitud{j} - 1)
 	)
 }
 
@@ -88,22 +88,30 @@ type $banderitas=\TLista{pos}$
 }
 
 \subsection{Ejercicio 3}
-Para plantar una banderita no es necesario verificar que las jugadas hechas hasta el momento sean legales, ni que las banderitas previamente colocadas apunten a una posición real del tablero. Solo importa que la posición a plantar bandera no pertenezca a una jugada hecha ni a una bandera previamente plantada. También es importante que la posición marcada marque algo en el tablero y no fuera de él. Al finalizar el proceso, la posición de la bandera pertenecerá a la lista de banderas plantadas.
+Para plantar una banderita hay que verificar que:
+\begin{itemize}
+	\item El tablero tiene tamaño mayor a cero
+	\item La banderita nueva no es una jugada que ya hicimos
+	\item La banderita no está ya en la lista
+	\item Al finalizar el proceso, el tamaño de la lista es uno más que el tamaño antes del proceso
+	\item Todas las banderitas antes de correr el proceso siguen perteneciendo a la lista, y con la misma cantidad de apariciones
+	\item La nueva banderita está en la lista al finalizar el proceso
+\end{itemize}
 
 \begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
 \pre{
-b=b_{0}\yLuego
-posicionDentroDelTablero(n, p)\yLuego
-p\notin b\yLuego\\
-(\forall i : \ent)(0\leq i <\longitud{j}\implicaLuego 
-	j[i]_{0}\neq p)
+	\\ b = B_{0} \y
+	\\ n > 0 \y
+	\\ (\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego j[i]_{0} \neq p) \y
+	\\ p \notin b \y
+	\\ 0 \leq p_{0} < n \y 0 \leq p_{0} < n
+	\\
 }
 \post{
-\longitud{b}=\longitud{b_{0}}+1\yLuego\\
-(\forall i : \ent)(0\leq i<\longitud{b_{0}}\implicaLuego
-	nApariciones(b_{0}[i], b_{0})=nApariciones(b_{0}[i], b)
-)\yLuego\\
-nApariciones(p,b)=1
+	\\ \longitud{b} = \longitud{B_{0}} + 1 \y
+	\\ (\forall i: \ent)(0 \leq i < \longitud{B_{0}} \implicaLuego \#apariciones(B_{0}[i], B_{0}) = \#apariciones(B_{0}[i], b)) \y
+	\\ p \in b
+	\\
 }
 \end{proc}
 
