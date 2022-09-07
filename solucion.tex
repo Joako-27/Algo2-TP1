@@ -138,11 +138,27 @@ Un jugador perdió si:
 \newpage
 
 \subsection{Ejercicio 5}
-Se considera una victoria cuando el jugador descubre todas las celdas sin minas (lo cual se logra cuando el número de jugadas legales equipara al número de celdas sin ningúna mina, sin descubrir alguna mina en alguna jugada). Esto incluye los casos triviales donde el tablero desde el principio está repleto de minas (en cuyo caso, la victoria es automática).
+Un jugador ganó si:
+\begin{itemize}
+	\item El juego es válido
+	\item Ninguna jugada contiene una mina
+	\item La cantidad de jugadas es igual a la cantidad de espacios sin minas del tablero (esto incluye casos como que todo el tablero sean minas)
+\end{itemize}
+
+\aux{cantidadPosicionesSinMinas}{t: $tablero$}{\ent}{
+	\\\indent
+	\sum_{i=0}^{\longitud{t} - 1}
+	\sum_{j=0}^{\longitud{t} - 1}
+	\IfThenElse{t[i][j] = \True}{0}{1}
+}
 
 \begin{proc}{ganó}{\In t: $tablero$, \In j: $jugadas$, \Out res: \bool}{}
 \pre{juegoValido(t,j)}
-\post{res=true\Iff(nMinas(t)=\longitud{t}*\longitud{t}\oLuego(\neg(ultimaJugadaEraMina(t,j))\yLuego\longitud{j}=\longitud{t}*\longitud{t}-nMinas(t)))}
+\post{
+	\\ res=true \Iff (cantidadPosicionesSinMinas(t) = 0 \oLuego
+	\\ (cantidadPosicionesSinMinas(t) = \longitud{j} \y ultimaJugadaEraMina(t, j) = \False))
+	\\
+}
 \end{proc}
 
 \subsection{Ejercicio 6}
