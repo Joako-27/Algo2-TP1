@@ -108,20 +108,34 @@ Para plantar una banderita hay que verificar que:
 	\\
 }
 \post{
-	\\ \longitud{b} = \longitud{B_{0}} + 1 \y
-	\\ (\forall i: \ent)(0 \leq i < \longitud{B_{0}} \implicaLuego \#apariciones(B_{0}[i], B_{0}) = \#apariciones(B_{0}[i], b)) \y
-	\\ p \in b
+	\\ \longitud{b} = \longitud{B_{0}} + 1 \y p \in b \y
+	\\ (\forall i: \ent)(0 \leq i < \longitud{B_{0}} \implicaLuego \#apariciones(B_{0}[i], B_{0}) = \#apariciones(B_{0}[i], b))
 	\\
 }
 \end{proc}
 
 \subsection{Ejercicio 4}
-Se considera una derrota cuando el jugador descubre una celda minada. Para poder perder, el jugador tuvo que haber hecho al menos una jugada.
+Un jugador perdió si:
+\begin{itemize}
+	\item El juego es válido
+	\item El jugador hizo al menos una jugada
+	\item La última jugada contenía una mina
+\end{itemize}
+
+\pred{hayMinaEnPosicion}{t: $tablero$, p: $pos$}{
+	t[p_{0}][p_{1}] = \True
+}
+
+\pred{ultimaJugadaEraMina}{t: $tablero$, j: $jugadas$}{
+	\longitud{j} > 0 \yLuego hayMinaEnPosicion(t, j[\longitud{j} - 1]_{0})
+}
 
 \begin{proc}{perdió}{\In t: $tablero$, \In j: $jugadas$, \Out res: \bool}{}
 \pre{juegoValido(t,j)}
 \post{res=true\Iff(\longitud{j}>0\yLuego ultimaJugadaEraMina(t,j))}
 \end{proc}
+
+\newpage
 
 \subsection{Ejercicio 5}
 Se considera una victoria cuando el jugador descubre todas las celdas sin minas (lo cual se logra cuando el número de jugadas legales equipara al número de celdas sin ningúna mina, sin descubrir alguna mina en alguna jugada). Esto incluye los casos triviales donde el tablero desde el principio está repleto de minas (en cuyo caso, la victoria es automática).
