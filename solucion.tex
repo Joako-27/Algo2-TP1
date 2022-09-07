@@ -78,8 +78,6 @@ type $banderitas=\TLista{pos}$
 	)
 }
 
-\newpage
-
 \pred{juegoValido}{t: $tablero$, j: $jugadas$}{
 	esCuadrado(t) \yLuego\\
 	todasDistintas(j) \yLuego\\
@@ -98,13 +96,21 @@ Para plantar una banderita hay que verificar que:
 	\item La nueva banderita está en la lista al finalizar el proceso
 \end{itemize}
 
+\pred{dentroDelTablero}{\In n: \ent, \In p: $pos$}{
+	0 \leq p_{0} < n \y 0 \leq p_{1} < n
+}
+
+\pred{posicionYaJugada}{\In j: $jugadas$, \In p: $pos$}{
+	(\exists i: \ent)(0 \leq i < \longitud{j} \yLuego j[i]_{0} = p)
+}
+
 \begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
 \pre{
 	\\ b = B_{0} \y
 	\\ n > 0 \y
-	\\ (\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego j[i]_{0} \neq p) \y
+	\\ \neg posicionYaJugada(j, p) \y
 	\\ p \notin b \y
-	\\ 0 \leq p_{0} < n \y 0 \leq p_{0} < n
+	\\ dentroDelTablero(n, p)
 	\\
 }
 \post{
@@ -135,8 +141,6 @@ Un jugador perdió si:
 \post{res=true\Iff(\longitud{j}>0\yLuego ultimaJugadaEraMina(t,j))}
 \end{proc}
 
-\newpage
-
 \subsection{Ejercicio 5}
 Un jugador ganó si:
 \begin{itemize}
@@ -162,11 +166,48 @@ Un jugador ganó si:
 \end{proc}
 
 \subsection{Ejercicio 6}
-Solo se puede jugar en casillas dentro del tablero no previamente jugadas ni marcadas con una bandera. Una vez hecha la jugada, esta pertenecerá a la "historia" de jugadas hechas de manera única en la posición correcta.
+Solo se puede jugar si:
+\begin{itemize}
+	\item El juego es válido
+	\item Todas las banderas son válidas
+	\item El jugador todavía no perdió
+	\item La casilla está dentro del tablero
+	\item La casilla todavía no se jugó
+	\item La casilla no está en la lista de banderitas
+	\item Al finalizar, la lista de jugadas debe ser igual al valor anterior a la ejecución, concatenada con la jugada actual
+\end{itemize}
+
+\pred{banderasUnicas}{\In b: $banderitas$}{
+  (\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego
+	(\forall j: \ent)((0 \leq j < \longitud{b} \y i \neq j) \implicaLuego b[i] \neq b[j]))
+}
+
+\pred{noHayBanderaEnJugadas}{\In b: $banderitas$, \In j: $jugadas$}{
+	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego \neg posicionYaJugada(j, b[i]))
+}
+
+\pred{todasBanderasContenidas}{\In n: \ent, \In b: $banderitas$}{
+	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego dentroDelTablero(n, b[i]))
+}
+
+\pred{banderasValidas}{\In n: \ent, \In b: $banderitas$, \In j: $jugadas$}{
+	banderasUnicas(b) \y
+	\\ noHayBanderaEnJugadas(b, j) \y
+	\\ todasBanderasContenidas(n, b)
+}
 
 \begin{proc}{jugar}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
-\pre{j=j_{o}\yLuego juegoValido(t,j)\yLuego\neg(ultimaJugadaEraMina(t,j))\yLuego\\ posicionDentroDelTablero(\longitud{t}, p)\yLuego\neg(posicionYaJugada(p,j))\yLuego\neg(hayBanderaEnPosicion(p,b))}
-\post{\longitud{j}=\longitud{j_{0}}+1\yLuego j[\longitud{j}-1]_{0}=p\yLuego j[\longitud{j}-1]_{1}=minasAdyacentes(t, p)\yLuego(\forall i : \ent)(0\leq i<\longitud{j_{o}}\implicaLuego j[i]=j_{o}[i])}
+\pre{
+	\\ j = J_{0} \y
+	\\ juegoValido(t, j) \yLuego
+	\\ banderasValidas(\longitud{t}, b, j) \y
+	\\ \neg ultimaJugadaEraMina(t, j) \y
+	\\ dentroDelTablero(\longitud{t}, p) \y
+	\\ \neg posicionYaJugada(j, p) \y
+	\\ p \notin b
+	\\
+}
+\post{j = J_{0} ++ <(p, minasAdyacentes(t, p))>}
 \end{proc}
 
 \section{Parte 2 - Despejar los vacíos}
