@@ -91,6 +91,9 @@ Para plantar una banderita hay que verificar que:
 	\item El tablero tiene tamaño mayor a cero
 	\item La banderita nueva no es una jugada que ya hicimos
 	\item La banderita no está ya en la lista
+	\item Todas las banderas son únicas
+	\item Todas las banderas están contenidas
+	\item No hay ninguna bandera en la lista de jugadas
 	\item Al finalizar el proceso, el tamaño de la lista es uno más que el tamaño antes del proceso
 	\item Todas las banderitas antes de correr el proceso siguen perteneciendo a la lista, y con la misma cantidad de apariciones
 	\item La nueva banderita está en la lista al finalizar el proceso
@@ -104,10 +107,30 @@ Para plantar una banderita hay que verificar que:
 	(\exists i: \ent)(0 \leq i < \longitud{j} \yLuego j[i]_{0} = p)
 }
 
+\pred{banderasUnicas}{\In b: $banderitas$}{
+  (\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego
+	(\forall j: \ent)((0 \leq j < \longitud{b} \y i \neq j) \implicaLuego b[i] \neq b[j]))
+}
+
+\pred{noHayBanderaEnJugadas}{\In b: $banderitas$, \In j: $jugadas$}{
+	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego \neg posicionYaJugada(j, b[i]))
+}
+
+\pred{todasBanderasContenidas}{\In n: \ent, \In b: $banderitas$}{
+	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego dentroDelTablero(n, b[i]))
+}
+
+\pred{banderasValidas}{\In n: \ent, \In b: $banderitas$, \In j: $jugadas$}{
+	banderasUnicas(b) \y
+	\\ noHayBanderaEnJugadas(b, j) \y
+	\\ todasBanderasContenidas(n, b)
+}
+
 \begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
 \pre{
 	\\ b = B_{0} \y
 	\\ n > 0 \y
+	\\ banderasValidas(n, b, j) \y
 	\\ \neg posicionYaJugada(j, p) \y
 	\\ p \notin b \y
 	\\ dentroDelTablero(n, p)
@@ -177,24 +200,6 @@ Solo se puede jugar si:
 	\item Al finalizar, la lista de jugadas debe ser igual al valor anterior a la ejecución, concatenada con la jugada actual
 \end{itemize}
 
-\pred{banderasUnicas}{\In b: $banderitas$}{
-  (\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego
-	(\forall j: \ent)((0 \leq j < \longitud{b} \y i \neq j) \implicaLuego b[i] \neq b[j]))
-}
-
-\pred{noHayBanderaEnJugadas}{\In b: $banderitas$, \In j: $jugadas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego \neg posicionYaJugada(j, b[i]))
-}
-
-\pred{todasBanderasContenidas}{\In n: \ent, \In b: $banderitas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{b} \implicaLuego dentroDelTablero(n, b[i]))
-}
-
-\pred{banderasValidas}{\In n: \ent, \In b: $banderitas$, \In j: $jugadas$}{
-	banderasUnicas(b) \y
-	\\ noHayBanderaEnJugadas(b, j) \y
-	\\ todasBanderasContenidas(n, b)
-}
 
 \begin{proc}{jugar}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
 \pre{
