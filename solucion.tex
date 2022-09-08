@@ -255,30 +255,50 @@ Existe un camino libre si:
 }
 
 \subsection{Ejercicio 8}
-Cuando una jugada libera todas las celdas sin minas que tenga alrededor, se liberan todas las celdas que tengan un camano libre hacia la posicion de la jugada.
+\sloppy Para $jugarPlus$, necesitamos las precondiciones de $jugar$, más la condición que toda posición que tenga $caminoLibreCeroPermitido$ a $p$ y no sea una bandera debe haberse jugado.
 
-%\aux{nCeldasConCaminosLibresAPosicion}{t : $tablero$, b: $banderitas$, j: $jugadas$, p : $pos$}{\ent}{
-%	\sum_{i=0}^{\longitud{t}-1}\sum_{j=0}^{\longitud{t}-1}
-%	\IfThenElse{i\neq p_{0}\yLuego j\neq p_{1}\yLuego\\ caminoLibre(t, p, t[i][j])
-%	\yLuego\neg(hayBanderaEnPosicion((i, j), b))\yLuego\neg(posicionYaJugada((i, j), j))}{1}{0}
-%}
+%proc jugarPlus (in t: tablero, in b: banderitas, in p: pos, inout j: jugadas) {
+% Pre {j = jo ∧L juegoValido(t, j) ∧L ¬(ultimaJugadaEraMina(t, j)) ∧L
+% posicionDentroDelTablero(|t|, p) ∧L ¬(posicionYaJugada(p, j)) ∧L ¬(hayBanderaEnPosicion(p, b))}
+
+% Post {|j| > |j0| ^L j[|j0|]0 = p ^L j[|j0|]1 = minasAdyacentes(t,p) ∧L
+% subseq(j,0,|j0|) = j0 ^L
+% (∀i : Z)(|j0| + 1 < i < |j| -->L (caminoLibre(t,p,j[i]0) vL caminoLibreCeroPermitido(t,p,j[i]0)))
+
+% proc jugarPlus (in t: tablero, in b: banderitas, in p: pos, inout j: jugadas) {
+
+% 	Pre {j = jo ∧L juegoValido(t, j) ∧L ¬(ultimaJugadaEraMina(t, j)) ∧L
+% 	posicionDentroDelTablero(|t|, p) ∧L ¬(posicionYaJugada(p, j)) ∧L ¬(hayBanderaEnPosicion(p, b))}
+
+% 	Post {|j| > |j0| ^L j[|j0|]0 = p ^L j[|j0|]1 = minasAdyacentes(t,p) ∧L
+% 	subseq(j,0,|j0|) = j0 ^L
+% 	(∀i : Z)(∀k : Z)(0 ≤ i,k < |t| -->L ((¬posicionYaJugada((i,k),t) ^L ¬hayBanderaEnPosicion((i,k),b) ^L 
+% 	caminoLibre(t,p,(i,k))) <--> (i,k) ∈ subseq(j,|j0|+1,|j|))
+
+
 \begin{proc}{jugarPlus}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
 \pre{
-j=j_{o}\yLuego 
-juegoValido(t,j)\yLuego
-\neg(ultimaJugadaEraMina(t,j))\yLuego\\
-posicionDentroDelTablero(\longitud{t}, p)\yLuego
-\neg(posicionYaJugada(p,j))\yLuego
-\neg(hayBanderaEnPosicion(p,b))}
+	\\ j = J_{0} \y
+	\\ juegoValido(t, j) \yLuego
+	\\ banderasValidas(\longitud{t}, b, j) \y
+	\\ \neg ultimaJugadaEraMina(t, j) \y
+	\\ dentroDelTablero(\longitud{t}, p) \y
+	\\ \neg posicionYaJugada(j, p) \y
+	\\ p \notin b
+}
 \post{
-%\longitud{j}=\longitud{j_{0}}+1+nCeldasConCaminosLibresAPosicion(t, b, j, p)\yLuego\\
-\longitud{j}\geq\longitud{j_{0}}+1\yLuego\\
-j[\longitud{j_{0}}]_{0}=p\yLuego\\
-(\forall i : \ent)(0\leq i<\longitud{j}\implicaLuego j[i]_{1}=minasAdyacentes(t, j[i]_{0}))\yLuego\\
-(\forall i : \ent)(0\leq i<\longitud{j_{o}}\implicaLuego j[i]=j_{o}[i])\yLuego\\
-(\forall i : \ent)(\longitud{j_{o}}+1\leq i<\longitud{j}\implicaLuego 
-	(caminoLibre(t, p, j[i]_{0})\yLuego j[i]_{0}\notin b\yLuego\neg((\exists k : \ent)(0\leq k<\longitud{j_{0}}\yLuego j_{0}[k]_{0}=j[i]_{0})))
-)}
+	\\ \longitud{j} > \longitud{J_{0}} \yLuego
+	\\ j[\longitud{J_{0}}] = (p, minasAdyacentes(t, p)) \y
+	\\ subseq(j, 0, \longitud{J_{0}}) = J_{0} \y
+	\\ (\forall i: pos)(\longitud{J_{0}} \leq i < \longitud{j} \implicaLuego j[i]_{1} = minasAdyacentes(t, j[i]_{0})) \y
+	\\ (\forall i: pos)(dentroDelTablero(\longitud{t}, i) \implicaLuego (
+	  \\ (\neg posicionYaJugada(j, i) \y 
+		\\  i \notin b \y 
+		\\ caminoLibreCeroPermitido(t, p, i)) \Iff 
+		\\ i \in subseq(j, \longitud{J_{0} + 1}, \longitud{j}) 
+	\\ ))
+	\\
+}
 \end{proc}
 
 \section{Parte 3 - Jugador automático}
