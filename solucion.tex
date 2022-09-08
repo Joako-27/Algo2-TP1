@@ -74,7 +74,7 @@ type $banderitas=\TLista{pos}$
 }
 
 \pred{soloUltimaMina}{t: $tablero$, j: $jugadas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{00}][j[i]_{01}] = \True \implica i = \longitud{j} - 1)
+	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{0_{0}}][j[i]_{0_{1}}] = \True \implica i = \longitud{j} - 1)
 	)
 }
 
@@ -218,13 +218,40 @@ Solo se puede jugar si:
 \section{Parte 2 - Despejar los vacíos}
 
 \subsection{Ejercicio 7}
-Existe un camino libre entre dos posiciones si ambas están en el tablero y cada celda intermedia no posee minas adyacentes.
+Existe un camino libre si:
+\begin{itemize}
+	\item El tablero es de $n \times n$
+	\item Ambas posiciones están en el tablero
+	\item $p_{0}$ no tiene minas a su alrededor
+	\item $p_{1}$ tiene al menos una mina a su alrededor
+	\item Existe una secuencia de posiciones de la cual:
+	\begin{itemize}
+		\item $p_{0}$ es el primer elemento
+		\item $p_{1}$ es el último elemento
+		\item Ninguna posición está fuera del tablero
+		\item Todas las posiciones, salvo $p_{1}$, tienen cero minas a su alrededor
+		\item Dos posiciones consecutivas en la secuencia son adyacentes (por un vértice) en el tablero
+	\end{itemize}
+\end{itemize}
 
-\pred{caminoLibre}{t: $tablero$, p0: $pos$, p1: $pos$}{
-	esMatriz(t)\yLuego posicionDentroDelTablero(\longitud{t}, p0)\yLuego posicionDentroDelTablero(\longitud{t}, p1)\yLuego\\
-	(\exists s : \TLista{pos})(\longitud{s}\geq 2\yLuego s[0]=p_{0}\yLuego s[\longitud{s}-1]=p_{1}\yLuego\\
-	(\forall i : \ent)(0\leq i < \longitud{s}-1\implicaLuego minasAdyacentes(t, s[i])=0)\yLuego\\
-	(\forall i : \ent)(1\leq i < \longitud{s}\implicaLuego posicionesAdyacentes(s[i-1], s[i]))
+\pred{adyacentes}{$p_{0}$: $pos$, $p_{1}$: $pos$}{
+	(-1 \leq p_{0_{0}} - p_{1_{0}} \leq 1) \y (-1 \leq p_{0_{1}} - p_{1_{1}} \leq 1)
+}
+
+\pred{caminoLibreCeroPermitido}{t: $tablero$, $p_{0}$: $pos$, $p_{1}$: $pos$}{
+	esCuadrado(t) \yLuego
+	\\ dentroDelTablero(\longitud{t}, p_{0}) \y dentroDelTablero(\longitud{t}, p_{1}) \y
+	\\ (\exists s: \TLista{pos})(
+		\longitud{s} \geq 2 \yLuego (
+			s[0] = p_{0} \y s[\longitud{s} - 1] = p_{1} \y
+			\\ (\forall i: \ent)(0 \leq i < \longitud{s} \implicaLuego dentroDelTablero(\longitud{t}, s[i])) \yLuego
+			\\ (\forall i: \ent)(0 \leq i < \longitud{s} - 1 \implicaLuego (minasAdyacentes(t, s[i]) = 0 \y adyacentes(s[i], s[i + 1])))
+		)
+	)
+}
+
+\pred{caminoLibre}{t: $tablero$, $p_{0}$: $pos$, $p_{1}$: $pos$}{
+	caminoLibreCeroPermitido(t, p_{0}, p_{1}) \yLuego minasAdyacentes(t, p_{1}) \geq 1
 }
 
 \subsection{Ejercicio 8}
