@@ -65,12 +65,12 @@ type $banderitas=\TLista{pos}$
 	\\)
 }
 
-\pred{enTablero}{t: $tablero$, p: $pos$}{
-	0 \leq p_{0} < \longitud{t} \y 0 \leq p_{1} < \longitud{t}
+\pred{dentroDelTablero}{\In n: \ent, \In p: $pos$}{
+	0 \leq p_{0} < n \y 0 \leq p_{1} < n
 }
 
 \pred{jugadasCorrectas}{t: $tablero$, j: $jugadas$}{
-	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego (enTablero(t, j[i]_{0}) \y minasAdyacentes(t, j[i]_{0}) = j[i]_{1}))
+	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego (dentroDelTablero(\longitud{t}, j[i]_{0}) \y minasAdyacentes(t, j[i]_{0}) = j[i]_{1}))
 }
 
 \pred{soloUltimaMina}{t: $tablero$, j: $jugadas$}{
@@ -100,10 +100,6 @@ Para plantar una banderita hay que verificar que:
 	\item Todas las banderitas antes de correr el proceso siguen perteneciendo a la lista, y con la misma cantidad de apariciones
 	\item La nueva banderita está en la lista al finalizar el proceso
 \end{itemize}
-
-\pred{dentroDelTablero}{\In n: \ent, \In p: $pos$}{
-	0 \leq p_{0} < n \y 0 \leq p_{1} < n
-}
 
 \pred{posicionYaJugada}{\In j: $jugadas$, \In p: $pos$}{
 	(\exists i: \ent)(0 \leq i < \longitud{j} \yLuego j[i]_{0} = p)
@@ -220,7 +216,7 @@ Solo se puede jugar si:
 	\\\tab p \notin b
 	\\
 }
-\post{j = \conc{J_{0}, [(p, minasAdyacentes(t, p))]}}
+\post{j = \conc{J_{0}, \langle(p, minasAdyacentes(t, p))\rangle}}
 \end{proc}
 
 \section{Parte 2 - Despejar los vacíos}
@@ -242,8 +238,8 @@ Existe un camino libre si:
 	\end{itemize}
 \end{itemize}
 
-\pred{adyacentes}{$p_{0}$: $pos$, $p_{1}$: $pos$}{
-	(-1 \leq p_{0_{0}} - p_{1_{0}} \leq 1) \y (-1 \leq p_{0_{1}} - p_{1_{1}} \leq 1) \y (p_{0} \neq p_{1})
+\pred{adyacentes}{$p$: $pos$, $q$: $pos$}{
+	(-1 \leq p_{0} - q_{0} \leq 1) \y (-1 \leq p_{1} - q_{1} \leq 1) \y (p \neq q)
 }
 
 \pred{caminoLibreCeroPermitido}{t: $tablero$, $p_{0}$: $pos$, $p_{1}$: $pos$}{
@@ -292,41 +288,66 @@ Existe un camino libre si:
 \end{proc}
 
 \section{Parte 3 - Jugador automático}
-
+ 
 \subsection{Ejercicio 9}
-El patrón 1-2-1 requiere simplemente que 3 celdas contiguas tengan tales cantidades de minas alrededor. Al encontrarse este patrón se puede asegurar que las celdas contiguas al centro del patrón en dirección perpendicular a las celdas con el número de  minas adyacentes igual a 1 no pueden estar minadas. Para devolver una de estas posiciones, al menos una no debe haber sido ya jugada ni marcada con una bandera.
+Decimos que dos posiciones son $laterales$ si comparten un arista en común
+\begin{itemize}
+	\item Se requiere simplemente que existan 3 celdas ya jugadas en fila con 1-2-1 minas adyacentes alrededor respectivamente.
+	\item Alguna posición lateral al 2 no debe haber sido jugada o no tener una bandera
+	\item Un algoritmo que cumpla la especificación debe devolver una posición no previamente jugada.
+\end{itemize}
 
-\begin{proc}{sugerirAutomático121}{\In n : $\ent$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}
+\pred{laterales}{p: $pos$, q: $pos$}{
+	|p_{0} - q_{0}| + |p_{1} - q_{1}| = 1
+}
+
+\pred{jugadaTieneNMinasAlrededor}{n: $\ent$, i: $\ent$, j: $jugadas$}{
+	j[i]_{1}=n
+}
+
+\pred{posicionTieneDosUnosSeparadosAlrededor}{p: $pos$, n: $\ent$, j: $jugadas$}{
+	(\exists x: \ent)(0 \leq x < \longitud{j} \yLuego
+	\\\tab (\exists y: \ent)(0 \leq y < \longitud{j} \yLuego x \neq y \yLuego
+	\\\tab\tab j[x]_{1} = 1 \y j[y]_{1} = 1 \y
+	\\\tab\tab laterales(p, j[x]_{0}) \y laterales(p, j[y]_{0}) \y
+	\\\tab\tab \neg adyacentes(j[x]_{0}, j[y]_{0})
+	\\\tab)
+	\\ )
+}
+
+\pred{posicionDisponible}{n: $\ent$, p: $pos$, b: $banderitas$, j: $jugadas$}{
+	dentroDelTablero(n, p) \yLuego
+	\\\neg posicionYaJugada(p, j) \yLuego
+	\\ p \notin b
+}
+
+\pred{posicionTieneUnLateralDisponible}{p: $pos$, n: $\ent$, b: $banderitas$, j: $jugadas$}{
+	posicionDisponible(n, (p_{0}+1, p_{1}), b, j) \vee
+	\\ posicionDisponible(n, (p_{0}-1, p_{1}), b, j) \vee
+	\\ posicionDisponible(n, (p_{0}, p_{1}+1), b, j) \vee
+	\\ posicionDisponible(n, (p_{0}, p_{1}-1), b, j)
+}
+
+\begin{proc}{sugerirAutomático121}{\In n : $\ent$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}{}
 \pre{
-	n\geq 3\yLuego\\
-	(\exists i : \ent)(0\leq i<\longitud{j}\yLuego
-		j[i]_{1}=2\yLuego\\
-		(\exists l : \ent)(\exists m : \ent)(0\leq l<\longitud{j}\yLuego \\
-			0\leq m<\longitud{j}\yLuego
-			j[l]_{1}=1\yLuego j[m]_{1}=1\yLuego\\
-			posicionesAdyacentes(j[i]_{0}, j[l]_{0})\yLuego	posicionesAdyacentes(j[i]_{0}, j[m]_{0})\yLuego\\
-			((j[l]_{0,0}=j[m]_{0,0}\yLuego j[l]_{0,1}=j[m]_{0,1}-2\yLuego\\
-			((\neg(posicionYaJugada((j[i]_{0,0}+1, j[i]_{0,1}), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}+1, j[i]_{0,1}), b)))\oLuego\\
-			(\neg(posicionYaJugada((j[i]_{0,0}-1, j[i]_{0,1}), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}-1, j[i]_{0,1}), b)))))\oLuego\\
-			(j[l]_{0,1}=j[m]_{0,1}\yLuego j[l]_{0,0}=j[m]_{0,0}-2\yLuego\\
-			((\neg(posicionYaJugada((j[i]_{0,0}, j[i]_{0,1}+1), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}, j[i]_{0,1}+1), b)))\oLuego\\
-			(\neg(posicionYaJugada((j[i]_{0,0}, j[i]_{0,1}-1), j))\yLuego\neg(hayBanderaEnPosicion((j[i]_{0,0}, j[i]_{0,1}-1), b)))))\yLuego\\
-			(j[i]_{0,0}=j[l]_{0,0}\oLuego j[i]_{0,1}=j[l]_{0,1})
-	))
+	\\ n \geq 3 \yLuego
+	\\ banderasValidas(n, b, j) \yLuego
+	\\ (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
+	\\\tab j[i]_{1} = 2 \y
+	\\\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, j) \y
+	\\\tab posicionTieneUnLateralDisponible(j[i]_{0}, n, b, j)
+	\\ )
+	\\
 }
 \post{
-	\neg(posicionYaJugada(p, j))\yLuego\\
-	\neg(hayBanderaEnPosicion(p, b))\yLuego\\
-	(\exists r : \ent)(\exists s : \ent)(\exists t : \ent)(\\
-		0\leq r<\longitud{j}\yLuego	 0\leq s<\longitud{j}\yLuego 0\leq t<\longitud{j}\yLuego\\
-		j[s]_{1}=2\yLuego j[r]_{1}=1\yLuego j[t]_{1}=1\yLuego\\
-		posicionesAdyacentes(j[s]_{0}, p)\yLuego\\
-		posicionesAdyacentes(j[s]_{0}, j[r]_{0})\yLuego posicionesAdyacentes(j[s]_{0}, j[t]_{0})\yLuego\\
-		((j[r]_{0,0}=j[t]_{0,0}\yLuego j[r]_{0,1}=j[t]_{0,1}-2)\oLuego\\
-		(j[r]_{0,1}=j[t]_{0,1}\yLuego j[r]_{0,0}=j[t]_{0,0}-2))\yLuego\\
-		(j[s]_{0,0}=j[r]_{0,0}\oLuego j[s]_{0,1}=j[r]_{0,1})
-	)
+	\\ posicionDisponible(n, p, b, j) \yLuego
+	\\ (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
+	\\\tab j[i]_{1} = 2 \y
+	\\\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, b, j) \y
+	\\\tab laterales(j[i]_{0}, p)
+	\\ )
+	\\
 }
-
 \end{proc}
+
 \end{document}
