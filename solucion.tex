@@ -190,7 +190,7 @@ Un jugador ganó si:
 \post{
 	\\\tab res=true \Iff (
 	\\\tab\tab (cantidadPosicionesSinMinas(t) = 0 \y \longitud{j} = 0) \oLuego
-	\\\tab\tab (cantidadPosicionesSinMinas(t) = \longitud{j} \y ultimaJugadaEraMina(t, j) = \False)
+	\\\tab\tab (cantidadPosicionesSinMinas(t) = \longitud{j} \y \neg ultimaJugadaEraMina(t, j))
 	\\\tab)
 	\\
 }
@@ -264,25 +264,6 @@ Existe un camino libre si:
 
 \subsection{Ejercicio 8}
 \sloppy Para $jugarPlus$, necesitamos las precondiciones de $jugar$, más la condición que toda posición que tenga $caminoLibreCeroPermitido$ a $p$ y no sea una bandera debe haberse jugado.
-
-%proc jugarPlus (in t: tablero, in b: banderitas, in p: pos, inout j: jugadas) {
-% Pre {j = jo ∧L juegoValido(t, j) ∧L ¬(ultimaJugadaEraMina(t, j)) ∧L
-% posicionDentroDelTablero(|t|, p) ∧L ¬(posicionYaJugada(p, j)) ∧L ¬(hayBanderaEnPosicion(p, b))}
-
-% Post {|j| > |j0| ^L j[|j0|]0 = p ^L j[|j0|]1 = minasAdyacentes(t,p) ∧L
-% subseq(j,0,|j0|) = j0 ^L
-% (∀i : Z)(|j0| + 1 < i < |j| -->L (caminoLibre(t,p,j[i]0) vL caminoLibreCeroPermitido(t,p,j[i]0)))
-
-% proc jugarPlus (in t: tablero, in b: banderitas, in p: pos, inout j: jugadas) {
-
-% 	Pre {j = jo ∧L juegoValido(t, j) ∧L ¬(ultimaJugadaEraMina(t, j)) ∧L
-% 	posicionDentroDelTablero(|t|, p) ∧L ¬(posicionYaJugada(p, j)) ∧L ¬(hayBanderaEnPosicion(p, b))}
-
-% 	Post {|j| > |j0| ^L j[|j0|]0 = p ^L j[|j0|]1 = minasAdyacentes(t,p) ∧L
-% 	subseq(j,0,|j0|) = j0 ^L
-% 	(∀i : Z)(∀k : Z)(0 ≤ i,k < |t| -->L ((¬posicionYaJugada((i,k),t) ^L ¬hayBanderaEnPosicion((i,k),b) ^L 
-% 	caminoLibre(t,p,(i,k))) <--> (i,k) ∈ subseq(j,|j0|+1,|j|))
-
 
 \begin{proc}{jugarPlus}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
 \pre{
