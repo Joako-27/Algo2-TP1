@@ -287,6 +287,8 @@ Existe un camino libre si:
 }
 \end{proc}
 
+\newpage
+
 \section{Parte 3 - Jugador automático}
  
 \subsection{Ejercicio 9}
@@ -330,22 +332,22 @@ Decimos que dos posiciones son $laterales$ si comparten un arista en común
 
 \begin{proc}{sugerirAutomático121}{\In n : $\ent$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}{}
 \pre{
-	\\ n \geq 3 \yLuego
-	\\ banderasValidas(n, b, j) \yLuego
-	\\ (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
-	\\\tab j[i]_{1} = 2 \y
-	\\\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, j) \y
-	\\\tab posicionTieneUnLateralDisponible(j[i]_{0}, n, b, j)
-	\\ )
+	\\\tab n \geq 3 \yLuego
+	\\\tab banderasValidas(n, b, j) \yLuego
+	\\\tab (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
+	\\\tab\tab j[i]_{1} = 2 \y
+	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, j) \y
+	\\\tab\tab posicionTieneUnLateralDisponible(j[i]_{0}, n, b, j)
+	\\\tab )
 	\\
 }
 \post{
-	\\ posicionDisponible(n, p, b, j) \yLuego
-	\\ (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
-	\\\tab j[i]_{1} = 2 \y
-	\\\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, b, j) \y
-	\\\tab laterales(j[i]_{0}, p)
-	\\ )
+	\\\tab posicionDisponible(n, p, b, j) \yLuego
+	\\\tab (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
+	\\\tab\tab j[i]_{1} = 2 \y
+	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, b, j) \y
+	\\\tab\tab laterales(j[i]_{0}, p)
+	\\\tab )
 	\\
 }
 \end{proc}
