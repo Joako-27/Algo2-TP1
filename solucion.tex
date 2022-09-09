@@ -273,14 +273,17 @@ Existe un camino libre si:
 	\\
 }
 \post{
-	\\\tab \longitud{j} > \longitud{J_{0}} \yLuego
-	\\\tab j[\longitud{J_{0}}] = (p, minasAdyacentes(t, p)) \y
-	\\\tab subseq(j, 0, \longitud{J_{0}}) = J_{0} \y
-	\\\tab (\forall i: pos)(\longitud{J_{0}} \leq i < \longitud{j} \implicaLuego j[i]_{1} = minasAdyacentes(t, j[i]_{0})) \y
-	\\\tab (\forall i: pos)(dentroDelTablero(\longitud{t}, i) \implicaLuego
-	\\\tab\tab (
-	\\\tab\tab\tab (\neg posicionYaJugada(j, i) \y i \notin b \y caminoLibreCeroPermitido(t, p, i)) \Iff 
-	\\\tab\tab\tab i \in subseq(j, \longitud{J_{0} + 1}, \longitud{j})
+	\\\tab (tablero[p_{0}][p_{1}] = \True \y j = \conc{J_0, \langle(p, minasAdyacentes(t, p))\rangle}) \vee 
+	\\\tab (tablero[p_{0}][p{1}] = \False \y
+	\\\tab\tab \longitud{j} > \longitud{J_{0}} \yLuego
+	\\\tab\tab j[\longitud{J_{0}}] = (p, minasAdyacentes(t, p)) \y
+	\\\tab\tab subseq(j, 0, \longitud{J_{0}}) = J_{0} \y
+	\\\tab\tab (\forall i: pos)(\longitud{J_{0}} \leq i < \longitud{j} \implicaLuego j[i]_{1} = minasAdyacentes(t, j[i]_{0})) \y
+	\\\tab\tab (\forall i: pos)(dentroDelTablero(\longitud{t}, i) \implicaLuego
+	\\\tab\tab\tab (
+	\\\tab\tab\tab\tab (\neg posicionYaJugada(j, i) \y i \notin b \y caminoLibreCeroPermitido(t, p, i)) \Iff 
+	\\\tab\tab\tab\tab i \in subseq(j, \longitud{J_{0} + 1}, \longitud{j})
+	\\\tab\tab\tab )
 	\\\tab\tab )
 	\\\tab )
 	\\
