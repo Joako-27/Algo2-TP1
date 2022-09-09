@@ -60,9 +60,9 @@ type $banderitas=\TLista{pos}$
 }
 
 \pred{todasDistintas}{j: $jugadas$}{
-	(\forall x: \ent)(0 \leq x < \longitud{j} \implicaLuego\\\indent
-	(\forall y: \ent)((0 \leq y < \longitud{j} \y x \neq y) \implicaLuego (j[x]_{0} \neq j[y]_{0}))\\
-	)
+	(\forall x: \ent)(0 \leq x < \longitud{j} \implicaLuego
+	\\\tab (\forall y: \ent)((0 \leq y < \longitud{j} \y x \neq y) \implicaLuego (j[x]_{0} \neq j[y]_{0}))
+	\\)
 }
 
 \pred{enTablero}{t: $tablero$, p: $pos$}{
@@ -77,6 +77,8 @@ type $banderitas=\TLista{pos}$
 	(\forall i: \ent)(0 \leq i < \longitud{j} \implicaLuego	(t[j[i]_{0_{0}}][j[i]_{0_{1}}] = \True \implica i = \longitud{j} - 1)
 	)
 }
+
+\newpage
 
 \pred{juegoValido}{t: $tablero$, j: $jugadas$}{
 	esCuadrado(t) \yLuego\\
@@ -126,19 +128,21 @@ Para plantar una banderita hay que verificar que:
 	\\ todasBanderasContenidas(n, b)
 }
 
+\newpage
+
 \begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
 \pre{
-	\\ b = B_{0} \y
-	\\ n > 0 \y
-	\\ banderasValidas(n, b, j) \y
-	\\ \neg posicionYaJugada(j, p) \y
-	\\ p \notin b \y
-	\\ dentroDelTablero(n, p)
+	\\\tab b = B_{0} \y
+	\\\tab n > 0 \y
+	\\\tab banderasValidas(n, b, j) \y
+	\\\tab \neg posicionYaJugada(j, p) \y
+	\\\tab p \notin b \y
+	\\\tab dentroDelTablero(n, p)
 	\\
 }
 \post{
-	\\ \longitud{b} = \longitud{B_{0}} + 1 \y p \in b \y
-	\\ (\forall i: \ent)(0 \leq i < \longitud{B_{0}} \implicaLuego \#apariciones(B_{0}[i], B_{0}) = \#apariciones(B_{0}[i], b))
+	\\\tab \longitud{b} = \longitud{B_{0}} + 1 \y p \in b \y
+	\\\tab (\forall i: \ent)(0 \leq i < \longitud{B_{0}} \implicaLuego \#apariciones(B_{0}[i], B_{0}) = \#apariciones(B_{0}[i], b))
 	\\
 }
 \end{proc}
@@ -179,11 +183,15 @@ Un jugador ganó si:
 	\IfThenElse{t[i][j] = \True}{0}{1}
 }
 
+\newpage
+
 \begin{proc}{ganó}{\In t: $tablero$, \In j: $jugadas$, \Out res: \bool}{}
 \pre{juegoValido(t,j)}
 \post{
-	\\ res=true \Iff (cantidadPosicionesSinMinas(t) = 0 \oLuego
-	\\ (cantidadPosicionesSinMinas(t) = \longitud{j} \y ultimaJugadaEraMina(t, j) = \False))
+	\\\tab res=true \Iff (
+	\\\tab\tab cantidadPosicionesSinMinas(t) = 0 \oLuego
+	\\\tab\tab (cantidadPosicionesSinMinas(t) = \longitud{j} \y ultimaJugadaEraMina(t, j) = \False)
+	\\\tab)
 	\\
 }
 \end{proc}
@@ -203,16 +211,16 @@ Solo se puede jugar si:
 
 \begin{proc}{jugar}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
 \pre{
-	\\ j = J_{0} \y
-	\\ juegoValido(t, j) \yLuego
-	\\ banderasValidas(\longitud{t}, b, j) \y
-	\\ \neg ultimaJugadaEraMina(t, j) \y
-	\\ dentroDelTablero(\longitud{t}, p) \y
-	\\ \neg posicionYaJugada(j, p) \y
-	\\ p \notin b
+	\\\tab j = J_{0} \y
+	\\\tab juegoValido(t, j) \yLuego
+	\\\tab banderasValidas(\longitud{t}, b, j) \y
+	\\\tab \neg ultimaJugadaEraMina(t, j) \y
+	\\\tab dentroDelTablero(\longitud{t}, p) \y
+	\\\tab \neg posicionYaJugada(j, p) \y
+	\\\tab p \notin b
 	\\
 }
-\post{j = J_{0} ++ <(p, minasAdyacentes(t, p))>}
+\post{j = \conc{J_{0}, [(p, minasAdyacentes(t, p))]}}
 \end{proc}
 
 \section{Parte 2 - Despejar los vacíos}
@@ -242,12 +250,12 @@ Existe un camino libre si:
 	esCuadrado(t) \yLuego
 	\\ dentroDelTablero(\longitud{t}, p_{0}) \y dentroDelTablero(\longitud{t}, p_{1}) \y
 	\\ (\exists s: \TLista{pos})(
-		\longitud{s} \geq 2 \yLuego (
-			s[0] = p_{0} \y s[\longitud{s} - 1] = p_{1} \y
-			\\ (\forall i: \ent)(0 \leq i < \longitud{s} \implicaLuego dentroDelTablero(\longitud{t}, s[i])) \yLuego
-			\\ (\forall i: \ent)(0 \leq i < \longitud{s} - 1 \implicaLuego (minasAdyacentes(t, s[i]) = 0 \y adyacentes(s[i], s[i + 1])))
-		)
-	)
+	\\\tab \longitud{s} \geq 2 \yLuego
+	\\\tab s[0] = p_{0} \yLuego s[\longitud{s} - 1] = p_{1} \yLuego
+	\\\tab (\forall i: \ent)(0 \leq i < \longitud{s} \implicaLuego dentroDelTablero(\longitud{t}, s[i])) \yLuego
+	\\\tab\tab (\forall i: \ent)(0 \leq i < (\longitud{s} - 1) \implicaLuego (minasAdyacentes(t, s[i]) = 0 \y adyacentes(s[i], s[i + 1])))
+	\\\tab)
+	\\)
 }
 
 \pred{caminoLibre}{t: $tablero$, $p_{0}$: $pos$, $p_{1}$: $pos$}{
@@ -278,25 +286,26 @@ Existe un camino libre si:
 
 \begin{proc}{jugarPlus}{\In t: $tablero$, \In b: $banderitas$, \In p: $pos$, \Inout j: $jugadas$}{}
 \pre{
-	\\ j = J_{0} \y
-	\\ juegoValido(t, j) \yLuego
-	\\ banderasValidas(\longitud{t}, b, j) \y
-	\\ \neg ultimaJugadaEraMina(t, j) \y
-	\\ dentroDelTablero(\longitud{t}, p) \y
-	\\ \neg posicionYaJugada(j, p) \y
-	\\ p \notin b
+	\\\tab j = J_{0} \y
+	\\\tab juegoValido(t, j) \yLuego
+	\\\tab banderasValidas(\longitud{t}, b, j) \y
+	\\\tab \neg ultimaJugadaEraMina(t, j) \y
+	\\\tab dentroDelTablero(\longitud{t}, p) \y
+	\\\tab \neg posicionYaJugada(j, p) \y
+	\\\tab p \notin b
+	\\
 }
 \post{
-	\\ \longitud{j} > \longitud{J_{0}} \yLuego
-	\\ j[\longitud{J_{0}}] = (p, minasAdyacentes(t, p)) \y
-	\\ subseq(j, 0, \longitud{J_{0}}) = J_{0} \y
-	\\ (\forall i: pos)(\longitud{J_{0}} \leq i < \longitud{j} \implicaLuego j[i]_{1} = minasAdyacentes(t, j[i]_{0})) \y
-	\\ (\forall i: pos)(dentroDelTablero(\longitud{t}, i) \implicaLuego (
-	  \\ (\neg posicionYaJugada(j, i) \y 
-		\\  i \notin b \y 
-		\\ caminoLibreCeroPermitido(t, p, i)) \Iff 
-		\\ i \in subseq(j, \longitud{J_{0} + 1}, \longitud{j}) 
-	\\ ))
+	\\\tab \longitud{j} > \longitud{J_{0}} \yLuego
+	\\\tab j[\longitud{J_{0}}] = (p, minasAdyacentes(t, p)) \y
+	\\\tab subseq(j, 0, \longitud{J_{0}}) = J_{0} \y
+	\\\tab (\forall i: pos)(\longitud{J_{0}} \leq i < \longitud{j} \implicaLuego j[i]_{1} = minasAdyacentes(t, j[i]_{0})) \y
+	\\\tab (\forall i: pos)(dentroDelTablero(\longitud{t}, i) \implicaLuego
+	\\\tab\tab (
+	\\\tab\tab\tab (\neg posicionYaJugada(j, i) \y i \notin b \y caminoLibreCeroPermitido(t, p, i)) \Iff 
+	\\\tab\tab\tab i \in subseq(j, \longitud{J_{0} + 1}, \longitud{j})
+	\\\tab\tab )
+	\\\tab )
 	\\
 }
 \end{proc}
