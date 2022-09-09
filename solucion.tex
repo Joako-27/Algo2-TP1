@@ -189,7 +189,7 @@ Un jugador ganó si:
 \pre{juegoValido(t,j)}
 \post{
 	\\\tab res=true \Iff (
-	\\\tab\tab cantidadPosicionesSinMinas(t) = 0 \oLuego
+	\\\tab\tab (cantidadPosicionesSinMinas(t) = 0 \y \longitud{j} = 0) \oLuego
 	\\\tab\tab (cantidadPosicionesSinMinas(t) = \longitud{j} \y ultimaJugadaEraMina(t, j) = \False)
 	\\\tab)
 	\\
