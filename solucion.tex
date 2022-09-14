@@ -126,14 +126,14 @@ Para plantar una banderita hay que verificar que:
 
 \newpage
 
-\begin{proc}{plantarBanderita}{\In n: \ent, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
+\begin{proc}{plantarBanderita}{\In t: $tablero$, \In j: $jugadas$, \In p: $pos$, \Inout b: $banderitas$}{}
 \pre{
 	\\\tab b = B_{0} \y
-	\\\tab n > 0 \y
-	\\\tab banderasValidas(n, b, j) \y
+	\\\tab juegoValido(t, j) \y
+	\\\tab banderasValidas(\longitud{t}, b, j) \y
 	\\\tab \neg posicionYaJugada(j, p) \y
 	\\\tab p \notin b \y
-	\\\tab dentroDelTablero(n, p)
+	\\\tab dentroDelTablero(\longitud{t}, p)
 	\\
 }
 \post{
@@ -333,22 +333,22 @@ Decimos que dos posiciones son $laterales$ si comparten un arista en común
 	\\ posicionDisponible(n, (p_{0}, p_{1}-1), b, j)
 }
 
-\begin{proc}{sugerirAutomático121}{\In n : $\ent$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}{}
+\begin{proc}{sugerirAutomático121}{\In t: $tablero$, \In b: $banderitas$, \In j: $jugadas$, \Out p: $pos$}{}{}
 \pre{
-	\\\tab n \geq 3 \yLuego
-	\\\tab banderasValidas(n, b, j) \yLuego
+	\\\tab juegoValido(t, j) \yLuego
+	\\\tab banderasValidas(\longitud{t}, b, j) \yLuego
 	\\\tab (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
 	\\\tab\tab j[i]_{1} = 2 \y
-	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, j) \y
-	\\\tab\tab posicionTieneUnLateralDisponible(j[i]_{0}, n, b, j)
+	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, \longitud{t}, j) \y
+	\\\tab\tab posicionTieneUnLateralDisponible(j[i]_{0}, \longitud{t}, b, j)
 	\\\tab )
 	\\
 }
 \post{
-	\\\tab posicionDisponible(n, p, b, j) \yLuego
+	\\\tab posicionDisponible(\longitud{t}, p, b, j) \yLuego
 	\\\tab (\exists i: \ent)(0 \leq i < \longitud{j} \yLuego
 	\\\tab\tab j[i]_{1} = 2 \y
-	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, n, b, j) \y
+	\\\tab\tab posicionTieneDosUnosSeparadosAlrededor(j[i]_{0}, \longitud{t}, b, j) \y
 	\\\tab\tab laterales(j[i]_{0}, p)
 	\\\tab )
 	\\
